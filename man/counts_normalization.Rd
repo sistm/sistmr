@@ -2,14 +2,14 @@
 % Please edit documentation in R/counts_normalization.R
 \name{counts_normalization}
 \alias{counts_normalization}
-\title{Calulate CPM Normalization for Raw Gene Expression Counts}
+\title{Calculate CPM Normalization for Raw Gene Expression Counts}
 \usage{
 counts_normalization(
   raw_counts,
   MARGIN = c("row", "col"),
   log2 = TRUE,
   plot = TRUE,
-  TMM_method = FALSE
+  norm_method = c("TMM", "TMMwsp", "none", "RLE", "upperquartile")
 )
 }
 \arguments{
@@ -21,13 +21,13 @@ counts_normalization(
 
 \item{plot}{a logical indicating whether a graph will be displayed for the normalization check. Default is \code{TRUE}.}
 
-\item{TMM_method}{a logical indicating whether the library size will be normalized by TMM method of \code{edgeR} package. Default is \code{FALSE}.}
+\item{norm_method}{a character string indicating which method to use to normalize the data. See \code{\link[edgeR]{normLibSizes}} for details. Default method is \code{TMM}.}
 }
 \value{
 normalized counts matrix
 }
 \description{
-Calulate CPM Normalization for Raw Gene Expression Counts
+Calculate CPM Normalization for Raw Gene Expression Counts
 }
 \examples{
 
@@ -41,5 +41,5 @@ rownames(raw_data) <- paste0("Sample_", 1:nrow(raw_data))
 norm_data <- counts_normalization(raw_counts = data.frame(raw_data), MARGIN = "row")
 }
 \author{
-Mélanie Huchon
+Mélanie Huchon & Quentin Laval
 }

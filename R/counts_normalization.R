@@ -1,17 +1,17 @@
-#' Calulate CPM Normalization for Raw Gene Expression Counts 
+#' Calculate CPM Normalization for Raw Gene Expression Counts 
 #'
 #' @param raw_counts numeric matrix or data frame of raw gene expression counts.  
 #' @param MARGIN "row" or "col" to identify the place of sample (library size). If the \code{raw_counts} matrix has a \code{nxG} size, put "row" if it's opposite put "col".
 #' @param log2 a logical indicating whether the normalized counts will be transformed in log2. Default is \code{TRUE}.
 #' @param plot a logical indicating whether a graph will be displayed for the normalization check. Default is \code{TRUE}.
-#' @param TMM_method a logical indicating whether the library size will be normalized by TMM method of \code{edgeR} package. Default is \code{FALSE}.
+#' @param norm_method a character string indicating which method to use to normalize the data. See \code{\link[edgeR]{normLibSizes}} for details. Default method is \code{TMM}.
 #'
 #' @return normalized counts matrix 
 #' 
 #' @importFrom utils menu
 #' @importFrom edgeR DGEList calcNormFactors
 #'  
-#' @author Mélanie Huchon
+#' @author Mélanie Huchon & Quentin Laval
 #' 
 #' @export
 #' 
@@ -26,10 +26,11 @@
 #' #Use the method
 #' norm_data <- counts_normalization(raw_counts = data.frame(raw_data), MARGIN = "row")
 
-counts_normalization <- function(raw_counts, MARGIN = c("row", "col"), log2 = TRUE, plot = TRUE, TMM_method = FALSE){
+counts_normalization <- function(raw_counts, MARGIN = c("row", "col"), log2 = TRUE, plot = TRUE, norm_method = c("TMM", "TMMwsp", "none", "RLE", "upperquartile")){
   
   # Ensure that MARGIN is either "row" or "col"
-  MARGIN <- match.arg(MARGIN) 
+  MARGIN <- match.arg(MARGIN, several.ok = FALSE) 
+  norm_method <- match.arg(norm_method, several.ok = FALSE)
   
   if (MARGIN == "row" && ncol(raw_counts) < nrow(raw_counts)) {
     input <- menu(c("Yes", "No"), title = "Are you sure that your samples are in rows? (nb_col < nb_row)")
@@ -41,33 +42,38 @@ counts_normalization <- function(raw_counts, MARGIN = c("row", "col"), log2 = TR
     if (input == 2) stop("The normalization has been stopped. Please check your input dimensions.")
   }
   
+  
   # Transpose if samples are in rows
   if (MARGIN == "row") {
     raw_counts <- t(raw_counts)
   }
   
-  # Calculate library sizes (sum of counts for each sample)
-  lib.size <- colSums(raw_counts)
+  # Create DGEList object and calculate TMM normalization factors
+  dge <- DGEList(counts = raw_counts)
+  dge <- calcNormFactors(dge, method = norm_method)
   
-  # Apply TMM normalization if requested
-  if (TMM_method) {
-    # Create DGEList object and calculate TMM normalization factors
-    dge <- DGEList(counts = raw_counts)
-    dge <- calcNormFactors(dge, method = "TMM")
-    # Adjust library sizes with TMM normalization factors
-    lib.size <- lib.size * dge$samples$norm.factors
+  # Apply log2 transformation on CPM if requested
+  if (log2) {
+    norm_counts <- mapply(function(v, lib_size, norm_factor) {
+      log2((v + 0.5) / (lib_size * norm_factor + 1) * 1e6)
+    },
+    as.data.frame(dge$counts), 
+    dge$samples$lib.size, 
+    dge$samples$norm.factors,
+    SIMPLIFY = TRUE)
+  } else {
+    norm_counts <- mapply(function(v, lib_size, norm_factor) {
+      v / (lib_size * norm_factor) * 1e6
+    },
+    as.data.frame(dge$counts), 
+    dge$samples$lib.size, 
+    dge$samples$norm.factors,
+    SIMPLIFY = TRUE)
   }
-  # Normalize counts by library size (counts per million)
-  norm_counts <- sweep(raw_counts, 2, lib.size, "/") * 1e6
   
   # Transpose back if samples were originally in rows
   if (MARGIN == "row") {
     norm_counts <- t(norm_counts)
-  }
-  
-  # Apply log2 transformation if requested
-  if (log2) {
-    norm_counts <- log2(norm_counts + 1)
   }
   
   # Plot normalized counts if requested

@@ -2,27 +2,30 @@ Package: sistmr
 Type: Package
 Title: A Collection of Utility Functions from the Inserm/Inria SISTM Team
 Version: 0.1.4
-Author: Boris Hejblum [aut], Mélanie Huchon [aut, cre]
+Author: Boris Hejblum [aut], Mélanie Huchon [aut, cre], Quentin Laval [aut]
 Maintainer: Mélanie Huchon <melanie.huchon@u-bordeaux.fr>
 Description: Functions common to members of the SISTM team.
 License: MIT + file LICENSE
 Encoding: UTF-8
-RoxygenNote: 7.3.1
+RoxygenNote: 7.3.2
 Imports:
   BlandAltmanLeh,
   dendextend,
   dplyr,
   edgeR,
   ggbeeswarm,
+  ggiraph,
   ggplot2,
   ggrepel,
   graphics,
   grDevices,
   lme4,
+  reshape2,
   rlang,
   scales, 
   stats,
-  stringr
+  stringr,
+  tibble
 Depends: 
     R (>= 2.10)
 LazyData: true
