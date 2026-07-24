@@ -55,12 +55,15 @@ counts_normalization <- function(raw_counts, MARGIN = c("row", "col"), log2 = TR
   # Apply log2 transformation on CPM if requested
   if (log2) {
     norm_counts <- mapply(function(v, lib_size, norm_factor) {
-      log2((v + 0.5) / (lib_size * norm_factor + 1) * 1e6)
-    },
-    as.data.frame(dge$counts), 
-    dge$samples$lib.size, 
-    dge$samples$norm.factors,
-    SIMPLIFY = TRUE)
+        log2((v + 0.5) / (lib_size * norm_factor + 1) * 1e6)
+      },
+      as.data.frame(dge$counts), 
+      dge$samples$lib.size, 
+      dge$samples$norm.factors,
+      SIMPLIFY = TRUE
+    )
+    rownames(norm_counts) <- rownames(dge$counts)
+    colnames(norm_counts) <- colnames(dge$counts)
   } else {
     norm_counts <- mapply(function(v, lib_size, norm_factor) {
       v / (lib_size * norm_factor) * 1e6
@@ -69,6 +72,8 @@ counts_normalization <- function(raw_counts, MARGIN = c("row", "col"), log2 = TR
     dge$samples$lib.size, 
     dge$samples$norm.factors,
     SIMPLIFY = TRUE)
+    rownames(norm_counts) <- rownames(dge$counts)
+    colnames(norm_counts) <- colnames(dge$counts)
   }
   
   # Transpose back if samples were originally in rows

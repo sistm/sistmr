@@ -7,7 +7,7 @@ Maintainer: Mélanie Huchon <melanie.huchon@u-bordeaux.fr>
 Description: Functions common to members of the SISTM team.
 License: MIT + file LICENSE
 Encoding: UTF-8
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3
 Imports:
   BlandAltmanLeh,
   dendextend,
