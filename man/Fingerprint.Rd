@@ -12,7 +12,7 @@ Fingerprint(
   time = NULL,
   alpha = 0.05,
   title = NULL,
-  max_size = 8,
+  max_size = 5,
   size_y_lab = 9,
   order_by_pvals = FALSE,
   interactive.plot = FALSE
@@ -23,7 +23,7 @@ Fingerprint(
 
 \item{datalog2FC}{a data.frame with genes in rownames and if (time == NULL) 1 column with Fold Change else several columns are allowed but colnames must contain time's string characters.}
 
-\item{genesets}{a string character "BTM" or "Chaussabel" to use genesets included or an other gmt object. Default is \code{Chaussabel}.}
+\item{genesets}{a string character "BTM" or "Chaussabel" to use genesets included or an other gmt object. Default is \code{"Chaussabel"}.}
 
 \item{category}{a string character or vector. Only needed if \code{(genesets == "BTM")} : "immune", "signaling", "TF targets", "biological process", "molecular function", "location", "all".}
 
@@ -33,9 +33,9 @@ Fingerprint(
 
 \item{title}{a string character for plot's title. Default is \code{NULL}.}
 
-\item{max_size}{a numeric corresponding to the maximum size of point. Default is \code{8}.}
+\item{max_size}{a numeric corresponding to the maximum size of point. Default is \code{5}.}
 
-\item{size_y_lab}{labsize for non-interactive plot, can be useful to set to 0 to combine several plots}
+\item{size_y_lab}{labsize for non-interactive plot, can be useful to set to 0 to combine several plots.}
 
 \item{order_by_pvals}{a logical indicating to order genesets per pvalue left to right. Default is \code{FALSE}.}
 
@@ -47,6 +47,30 @@ a \code{ggplot} object
 \description{
 The aim of this function is to create a visual representation of gene set enrichment results from differential gene expression analysis.
 }
+\examples{
+set.seed(64967253)
+genes_names <- unique(unlist(Chaussabel$genesets))
+# Generate FC with truncated normal distribution
+df_log2FC <- data.frame(log2FC = pmin(pmax(rnorm(length(genes_names), mean = 0, sd = .7), -3), 3), row.names = genes_names)
+
+# Recreate an object from dearseq::dgsa_seq()
+ex_res_dgsaseq <- list("which_test" = "permutation",
+                    "preprocessed" = TRUE,
+                    "n_perm" = 5000,
+                    "genesets" = Chaussabel$genesets,
+                    "pvals" = data.frame("rawPval" = runif(length(Chaussabel$genesets), min = 0, max = 1),
+                                         "adjPval" = runif(length(Chaussabel$genesets), min = 0, max = 1),
+                                         row.names = names(Chaussabel$genesets))
+                     )
+class(ex_res_dgsaseq) <- "dearseq"
+
+Fingerprint(res_dgsaseq = ex_res_dgsaseq,
+            datalog2FC = df_log2FC,
+            genesets = "Chaussabel",
+            order_by_pvals = TRUE,
+            interactive.plot = TRUE)
+
+}
 \author{
-Mélanie Huchon & Quentin Laval
+Quentin Laval & Mélanie Huchon
 }

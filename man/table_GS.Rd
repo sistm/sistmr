@@ -2,7 +2,7 @@
 % Please edit documentation in R/table_GS.R
 \name{table_GS}
 \alias{table_GS}
-\title{General FingerPrintplot, for BTM and Chaussabel modules}
+\title{Function to preprocess data before visualization with Fingerprint.R}
 \usage{
 table_GS(res_dgsaseq, data_log2FC, time = NULL, geneset_modules)
 }
@@ -19,6 +19,9 @@ table_GS(res_dgsaseq, data_log2FC, time = NULL, geneset_modules)
 a \code{data.frame} object
 }
 \description{
-General FingerPrintplot, for BTM and Chaussabel modules
+Function to preprocess data before visualization with Fingerprint.R
+}
+\author{
+Quentin Laval & Mélanie Huchon
 }
 \keyword{internal}

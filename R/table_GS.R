@@ -1,4 +1,4 @@
-#' General FingerPrintplot, for BTM and Chaussabel modules
+#' Function to preprocess data before visualization with Fingerprint.R
 #'
 #' @param res_dgsaseq an object of \code{dgsa_seq} function in \code{dearseq} package.
 #' @param data_log2FC  a data.frame with genes in rownames and if (time == NULL) 1 column with Fold Change else several columns are allowed but colnames must contain time's string characters.
@@ -7,6 +7,8 @@
 #'
 #' @return a \code{data.frame} object
 #' 
+#' @author Quentin Laval & Mélanie Huchon
+#' 
 #' @keywords internal
 #'
 table_GS <- function(res_dgsaseq,
@@ -14,49 +16,41 @@ table_GS <- function(res_dgsaseq,
                      time = NULL,
                      geneset_modules) {
   
-  try(if(length(time) > 1) 
-    stop("time must be a single character string"))
+  if (length(time) > 1) 
+    stop("time must be a single character string")
+  if (!is.null(time) && !is.character(time)) 
+    stop("time must be a character string, a pattern present in 'data_log2FC' colnames")
   
-  try(if(!is.character(time) & !is.null(time)) 
-    stop("time must be a character string, a pattern present in 'data_log2FC' colnames"))
+  # Create dataframe with geneset's name, pvalue, description, foldchange and aggregate by geneset
+  res <- data.frame(gene_set = rownames(res_dgsaseq$pvals),
+                    adjusted_pvalues = res_dgsaseq$pvals$adjPval,
+                    description = NA_character_,
+                    median_log2FC = NA_real_,
+                    aggregate = NA_character_)
   
-  s <- summary(res_dgsaseq, signif_threshold = 1)
-  
-  res <- data.frame("gene_set" = s$which_signif,
-                    "adjusted_pvalues" = s$adj_pval)
-  res$gene_set <- as.character(res$gene_set)
-  res$description <- NA
-  res$median_log2FC <- NA
-  res$aggregate <- NA
-  
-  for(i in 1:nrow(res)){
-    
-    mod <- res$gene_set[i]
-    
-    # If mod is a number he is considered as the mod^th geneset of the modules
-    if (identical(which(geneset_modules$geneset.names == mod), integer(0))) {
-      # get geneset description and cluster
-      if (!is.na(as.numeric(mod))) mod <- as.numeric(mod) else stop("check gene_set names")
-      res$description[i] <- geneset_modules$geneset.descriptions[mod]
-      res$aggregate[i] <- geneset_modules$Cluster[mod]
-      rownames(res)[i] <- geneset_modules$geneset.names[mod]
-    } else {
-      res$description[i] <- geneset_modules$geneset.descriptions[which(geneset_modules$geneset.names == mod)]
-      res$aggregate[i] <- geneset_modules$Cluster[which(geneset_modules$geneset.names == mod)]
-      rownames(res)[i] <- mod
-    }
-    # Calculate median log2 Fold Change of the geneset, can be filter by time point
-    if (is.null(time)) {
-      res$median_log2FC[i] = median(data_log2FC[geneset_modules$genesets[[mod]],],
-                                    na.rm = TRUE)
-    } else {
-      res$median_log2FC[i] = median((data_log2FC[geneset_modules$genesets[[mod]],
-                                                 colnames(data_log2FC)[stringr::str_detect(colnames(data_log2FC),
-                                                                                           time)]]),
-                                    na.rm = TRUE)
-    }
+  # Function to compute median fold change
+  compute_fc <- function(genes) {
+    cols <- if (is.null(time)) colnames(data_log2FC) 
+    else colnames(data_log2FC)[stringr::str_detect(colnames(data_log2FC), time)]
+    median(data_log2FC[genes, cols], na.rm = TRUE)
   }
-  return(res)
+
+  for (i in seq_len(nrow(res))) {
+    
+    # Get geneset id
+    mod <- res$gene_set[i]
+    idx <- which(geneset_modules$geneset.names == mod)
+    
+    if (length(idx) == 0) {
+      if (!is.na(suppressWarnings(as.numeric(mod)))) idx <- as.numeric(mod) else next
+    }
+    
+    res$description[i]  <- geneset_modules$geneset.descriptions[idx]
+    res$aggregate[i]    <- geneset_modules$Cluster[idx]
+    res$median_log2FC[i] <- compute_fc(geneset_modules$genesets[[mod]])
+    rownames(res)[i]    <- geneset_modules$geneset.names[idx]
+  }
+  na.omit(res)
 }
 
 
