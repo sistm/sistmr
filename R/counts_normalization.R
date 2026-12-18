@@ -89,7 +89,7 @@ counts_normalization <- function(raw_counts, MARGIN = c("row", "col"), log2 = TR
       norm_counts_plot <- norm_counts
     }
     
-    barplot(if (MARGIN == "row") rowSums(norm_counts) else colSums(norm_counts), 
+    barplot(if (MARGIN == "row") rowSums(norm_counts_plot) else colSums(norm_counts_plot), 
             xlab = "Samples", main = "Normalized Counts")
   }
   
